@@ -415,7 +415,7 @@ footer a { color: var(--ink-2); }
       </details>
       <details>
         <summary>¿Qué especialidades y comunidades cubrís?</summary>
-        <p>Secundaria y FP de la Comunitat Valenciana: tenemos los criterios oficiales de corrección de 31 especialidades y cubrimos también las demás con la estructura común de la segunda prueba (<a href="cv/index.html">ver especialidades</a>). Si opositas en otra comunidad, indícalo en el formulario: si todavía no la cubrimos, te avisamos antes de cobrarte nada.</p>
+        <p>Secundaria y FP de la Comunitat Valenciana: tenemos los criterios oficiales de corrección de 31 especialidades y cubrimos también las demás con la estructura común de la segunda prueba (<a href="cv/index.html">ver especialidades</a>). La <b>Región de Murcia</b> está en preparación: la añadimos en cuanto se publique su convocatoria de 2027. Si opositas en otra comunidad, indícalo en el formulario: si todavía no la cubrimos, te avisamos antes de cobrarte nada.</p>
       </details>
       <details>
         <summary>¿Qué pasa con mi programación? ¿Se usa para entrenar una IA?</summary>
@@ -569,6 +569,7 @@ function syncCom() {
   const v = comSel.value;
   let t = "";
   if (v === "Madrid") t = "La convocatoria de Madrid de 2025 prohíbe usar IA para elaborar la programación, así que allí aún no ofrecemos la revisión. Déjanos tus datos y te avisamos si cambia; no te cobraremos nada. Mientras, tienes el comprobador de formato gratis.";
+  else if (v === "Murcia") t = "Región de Murcia: en preparación. Cuando se publique la convocatoria de 2027 en el BORM, adaptamos la revisión a sus criterios y te avisamos. No te cobramos nada hasta entonces. La auditoría exprés gratis ya la puedes pedir.";
   else if (v && v !== "Comunitat Valenciana" && v !== "Aún no lo sé") t = "Todavía no cubrimos esta comunidad. Déjanos tus datos y te avisamos antes de cobrarte nada.";
   comHint.textContent = t; comHint.style.display = t ? "block" : "none";
 }
@@ -583,7 +584,7 @@ form.addEventListener("submit", async (e) => {
   if (!form.checkValidity()) { form.reportValidity(); return; }
   const data = new FormData(form);
   const opt = data.get("opcion");
-  data.append("_subject", (opt === "fundador" ? "Reserva fundador" : "Auditoría exprés") + " · " + data.get("especialidad") + " · " + data.get("comunidad"));
+  data.append("_subject", (data.get("comunidad") === "Murcia" ? "[MURCIA espera] " : "") + (opt === "fundador" ? "Reserva fundador" : "Auditoría exprés") + " · " + data.get("especialidad") + " · " + data.get("comunidad"));
   data.append("_template", "table");
   data.append("utm", leerUtm());
 
@@ -595,6 +596,13 @@ form.addEventListener("submit", async (e) => {
     const json = await res.json().catch(() => ({}));
     if (!res.ok || String(json.success) !== "true") throw new Error(json.message || ("HTTP " + res.status));
 
+    const com = data.get("comunidad");
+    const cubierta = com === "Comunitat Valenciana" || com === "Aún no lo sé" || (com === "Murcia" && opt === "gratis");
+    if (!cubierta) {
+      show(`<b>¡Apuntado!</b> Todavía no cubrimos ${com === "Murcia" ? "la Región de Murcia" : "tu comunidad"}. Te escribiremos en cuanto lo hagamos, y no te cobraremos nada antes.`, "good");
+      form.reset(); syncButton(); syncCom();
+      return;
+    }
     if (opt === "fundador" && isSet(CONFIG.STRIPE_LINK)) {
       show("Datos recibidos. Te llevamos al pago seguro…", "good");
       const url = new URL(CONFIG.STRIPE_LINK);
