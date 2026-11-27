@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Tribunal · Aviso legal y privacidad</title>
+<meta name="robots" content="noindex">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f5f0; --ink: #16181d; --ink-2: #474b55; --muted: #767a84; --rule: #dcd8cd; --brand: #1f3a5f;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #121417; --ink: #eceae4; --ink-2: #b9bcc4; --muted: #8a8e97; --rule: #2f343b; --brand: #8fb4e3; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #121417; --ink: #eceae4; --ink-2: #b9bcc4; --muted: #8a8e97; --rule: #2f343b; --brand: #8fb4e3; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.narrow { width: min(720px, 100% - 32px); margin: 0 auto; }
+header { border-bottom: 1px solid var(--rule); }
+header .narrow { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { font: 700 19px var(--serif); text-decoration: none; }
+h1 { font: 700 clamp(30px, 5vw, 42px)/1.1 var(--serif); margin: 48px 0 8px; }
+h2 { font: 700 26px/1.2 var(--serif); margin: 52px 0 0; padding-top: 18px; border-top: 1.5px solid var(--ink); scroll-margin-top: 16px; }
+h3 { font: 700 18px var(--serif); margin: 26px 0 0; }
+p, ul { margin: 10px 0 0; color: var(--ink-2); }
+ul { padding-left: 22px; }
+li + li { margin-top: 6px; }
+strong { color: var(--ink); }
+dl { margin: 14px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; color: var(--ink-2); }
+dt { font-weight: 700; color: var(--ink); }
+dd { margin: 0; overflow-wrap: anywhere; }
+.updated { color: var(--muted); font-size: 14px; margin: 0; }
+.todo { background: #f4d35e; color: #141413; padding: 0 4px; font-weight: 600; }
+footer { margin-top: 72px; border-top: 1px solid var(--rule); padding: 24px 0 36px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header><div class="narrow"><a class="brand" href="index.html">Mi Tribunal</a><a href="index.html">Volver</a></div></header>
+<main class="narrow">
+  <h1>Aviso legal, privacidad y condiciones</h1>
+  <p class="updated">Última actualización: 27 de noviembre de 2026</p>
+  <p><strong>Resumen:</strong> Mi Tribunal lo lleva una persona. Tu programación solo se usa para hacer tu informe, no se usa para entrenar modelos de IA y la borramos cuando nos lo pidas. Si el primer informe no te sirve, te devolvemos el dinero.</p>
+
+  <h2 id="aviso">Aviso legal</h2>
+  <p>En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE):</p>
+  <dl>
+    <dt>Titular</dt><dd>Vicente Pérez Pourtau</dd>
+    <dt>NIF</dt><dd>49440658L</dd>
+    <dt>Domicilio</dt><dd>Calle Doctor Tapia Sanz 1, Murcia (España)</dd>
+    <dt>Correo</dt><dd><a href="mailto:vicentepourtau@gmail.com">vicentepourtau@gmail.com</a></dd>
+    <dt>Web</dt><dd>vicenteprzz.github.io/mitribunal-web</dd>
+  </dl>
+  <p>Mi Tribunal es un servicio independiente de preparación de oposiciones. No tiene relación con el Ministerio de Educación, con ninguna Consejería o Conselleria ni con ningún tribunal de oposiciones. Las notas de los informes son estimaciones orientativas y no garantizan ningún resultado.</p>
+
+  <h2 id="privacidad">Privacidad</h2>
+  <dl>
+    <dt>Responsable</dt><dd>Vicente Pérez Pourtau (datos arriba)</dd>
+    <dt>Qué datos</dt><dd>Nombre, correo, especialidad, comunidad y lo que nos escribas en el formulario. Si contratas, la programación que nos envíes y los datos de pago (que gestiona Stripe; nosotros no vemos tu tarjeta).</dd>
+    <dt>Para qué</dt><dd>Responder a tu solicitud, prestarte el servicio, enviarte información sobre él y cumplir obligaciones fiscales.</dd>
+    <dt>Base legal</dt><dd>Tu consentimiento (formulario) y la ejecución del contrato (si compras).</dd>
+    <dt>Cuánto tiempo</dt><dd>Tu programación: hasta que pidas borrarla o, como tarde, 3 meses después de tu convocatoria. Datos de contacto: hasta que te des de baja. Facturas: lo que exija la ley.</dd>
+  </dl>
+  <h3>Quién más trata tus datos (encargados del tratamiento)</h3>
+  <ul>
+    <li><strong>FormSubmit</strong>: recibe el formulario de la web.</li>
+    <li><strong>Stripe</strong>: gestiona los pagos.</li>
+    <li><strong>Anthropic</strong> (API de Claude): procesa el texto de tu programación para ayudarnos a preparar el informe. Por las condiciones comerciales de su API, no usa ese contenido para entrenar sus modelos.</li>
+    <li>El proveedor de correo electrónico con el que te escribimos.</li>
+  </ul>
+  <p>Algunos de estos proveedores están en Estados Unidos y operan con las garantías previstas en el RGPD (Marco de Privacidad de Datos UE-EE. UU. o cláusulas contractuales tipo).</p>
+  <h3>Tus derechos</h3>
+  <p>Puedes pedir acceder a tus datos, corregirlos, borrarlos, oponerte a su uso, limitarlo o llevártelos escribiendo a nuestro correo. Si crees que no los tratamos bien, puedes reclamar ante la <a href="https://www.aepd.es">Agencia Española de Protección de Datos</a>.</p>
+  <h3>Cookies</h3>
+  <p>Esta web no usa cookies propias ni herramientas de analítica que te rastreen. Stripe puede usar cookies técnicas durante el pago, en su propia web.</p>
+
+  <h2 id="condiciones">Condiciones de la pre-venta</h2>
+  <ul>
+    <li><strong>Qué compras:</strong> la "plaza de fundador" para la convocatoria docente de 2027 de tu especialidad y comunidad. Incluye 2 auditorías completas de tu programación (borrador y versión final), la comprobación de normativa, el detector de párrafos genéricos, el acceso al simulador de defensa hasta la fecha de tu examen y la actualización del informe si cambia la convocatoria.</li>
+    <li><strong>Precio:</strong> 49 € en un único pago, impuestos incluidos. Las plazas de fundador están limitadas a 50.</li>
+    <li><strong>Entrega:</strong> los informes se entregan a partir del 15 de enero de 2027, por orden de reserva, en un máximo de 5 días hábiles desde que envías tu documento. El simulador estará disponible antes de que salgan las convocatorias; si no lo estuviera a 1 de marzo de 2027, puedes pedir la devolución completa.</li>
+    <li><strong>Lo que no hacemos:</strong> no escribimos tu programación. Las observaciones son propuestas; la redacción final es tuya.</li>
+    <li><strong>Devolución por garantía:</strong> si el primer informe no te resulta útil, te devolvemos el 100 % si lo pides en los 14 días siguientes a recibirlo.</li>
+    <li><strong>Devolución si no hay convocatoria:</strong> si en 2027 no se convocan plazas de tu especialidad en tu comunidad, te devolvemos el 100 %.</li>
+    <li><strong>Desistimiento:</strong> puedes desistir de la compra sin dar explicaciones en los 14 días siguientes al pago mientras no se haya entregado tu primer informe. A partir de ahí se aplica la garantía anterior.</li>
+    <li>Las devoluciones se hacen al mismo medio de pago en un máximo de 14 días.</li>
+  </ul>
+</main>
+<footer><div class="narrow">Mi Tribunal · <a href="index.html">Volver al inicio</a></div></footer>
+</body>
+</html>
