@@ -204,6 +204,16 @@ footer p + p { margin-top: 6px; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="comprobador.js"></script>
 <script>
+// Guarda de qué enlace llegó la visita (la primera vez en la sesión) para saber qué grupo convierte.
+function guardarUtm() {
+  try {
+    const p = new URLSearchParams(location.search);
+    const v = ["utm_source", "utm_campaign"].map(k => p.get(k)).filter(Boolean).join(" / ");
+    if (v && !sessionStorage.getItem("mt_utm")) sessionStorage.setItem("mt_utm", v);
+  } catch (e) {}
+}
+function leerUtm() { try { return sessionStorage.getItem("mt_utm") || "directo"; } catch (e) { return "desconocido"; } }
+guardarUtm();
 const FORM_TARGET = "vicentepourtau@gmail.com";
 const ESPECIALIDADES = ["Matemáticas","Inglés","Lengua Castellana y Literatura","Lengua y Literatura Valenciana","Orientación Educativa","Geografía e Historia","Informática","Educación Física","Biología y Geología","Tecnología","Física y Química","Sistemas y Aplicaciones Informáticas","Dibujo","FOL","Música","Filosofía","Procedimientos Sanitarios y Asistenciales","Procesos de Gestión Administrativa","Economía","Servicios a la Comunidad","Instalaciones Electrotécnicas","Administración de Empresas","Francés","Otra de Secundaria","Otra de FP"];
 const sel = document.getElementById("notify-esp");
@@ -242,7 +252,7 @@ async function procesar(f) {
       : `<b>Sin penalizaciones de formato detectadas.</b> ${aviso ? aviso + " aviso(s) que conviene revisar a mano." : "¡Bien!"}`;
     $("summary").classList.add("show");
     $("results").innerHTML = r.resultados.map(x => `<li><span class="ic ${x.estado}" aria-label="${x.estado}">${iconos[x.estado]}</span><div><h3>${esc(x.titulo)}${x.penaliza ? '<span class="tag-pen">' + (r.tipoPenal === "madrid" ? "penaliza" : "−0,16") + '</span>' : ""}</h3><p>${esc(x.detalle)}</p></div></li>`).join("");
-    if (reglas === "mad2025") $("cta-text").textContent = "En Madrid la programación (parte A) pesa un 30 % de la segunda prueba y la exposición oral de una unidad (parte B) un 70 %. Lo que más nota da es cómo expones y defiendes. Escríbenos y te contamos cómo te ayudamos a prepararlo.";
+    if (reglas === "mad2025") $("cta-text").textContent = "En Madrid la programación (parte A) pesa un 30 % de la segunda prueba y la exposición oral de una unidad (parte B) un 70 %. Lo que más nota da es cómo expones y defiendes: ensaya en voz alta y con cronómetro.";
     $("cta").classList.add("show");
   } catch (e) {
     console.error(e);
@@ -265,6 +275,7 @@ $("notify-form").addEventListener("submit", async e => {
   const d = new FormData(f);
   d.append("_subject", "Aviso orden 2027 · " + d.get("especialidad"));
   d.append("origen", "comprobador");
+  d.append("utm", leerUtm());
   $("notify-msg").textContent = "Enviando…";
   try {
     const res = await fetch("https://formsubmit.co/ajax/" + FORM_TARGET, { method: "POST", body: d, headers: { Accept: "application/json" } });

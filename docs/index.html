@@ -356,7 +356,7 @@ footer a { color: var(--ink-2); }
           <tr><td>Quién escribe la programación</td><td>La IA</td><td>Tú</td><td class="us">Tú</td></tr>
           <tr><td>Riesgo de "no es de elaboración propia"</td><td>Alto</td><td>Bajo</td><td class="us">Bajo: refuerza que sea tuya</td></tr>
           <tr><td>Criterios del tribunal de tu especialidad</td><td>Rara vez</td><td>Depende del preparador</td><td class="us">Sí, criterio por criterio</td></tr>
-          <tr><td>Práctica de la defensa oral</td><td>No</td><td>A veces, con cita</td><td class="us">Simulador ilimitado hasta el examen</td></tr>
+          <tr><td>Práctica de la defensa oral</td><td>No</td><td>A veces, con cita</td><td class="us">Simulador hasta el examen (disponible antes de marzo de 2027)</td></tr>
           <tr><td>Precio habitual</td><td>Suscripción de 150–800 € al año</td><td>200–500 € por revisión</td><td class="us">49 € pago único (precio fundador)</td></tr>
         </tbody>
       </table>
@@ -375,13 +375,13 @@ footer a { color: var(--ink-2); }
     <div class="pricing">
       <div class="price-card">
         <p class="label">Plaza de fundador · limitadas a 50</p>
-        <div class="price"><b>49 €</b><s>99 €</s></div>
-        <p style="color:var(--muted);font-size:15px">IVA incluido. Precio que se mantiene para quien reserve ahora.</p>
+        <div class="price"><b>49 €</b></div>
+        <p style="color:var(--muted);font-size:15px">IVA incluido. Cuando se agoten las 50 plazas, el precio será de 99 €.</p>
         <ul>
           <li>2 auditorías completas: borrador y versión final</li>
           <li>Comprobación de normativa de tu comunidad</li>
           <li>Detector de párrafos genéricos con propuestas</li>
-          <li>Simulador de defensa oral hasta el día del examen</li>
+          <li>Simulador de defensa oral hasta el día del examen (disponible antes del 1 de marzo de 2027)</li>
           <li>Las 10 preguntas más probables sobre tu programación</li>
           <li>Actualización si cambia la convocatoria</li>
         </ul>
@@ -480,6 +480,7 @@ footer a { color: var(--ink-2); }
             <option>Madrid</option><option>Murcia</option><option>Navarra</option><option>País Vasco</option>
             <option>Ceuta / Melilla (Ministerio)</option><option>Aún no lo sé</option>
           </select>
+          <span id="com-hint" style="font-size:14px;color:var(--muted);display:none"></span>
         </div>
         <div class="field full">
           <label id="l-borrador">¿Tienes ya un borrador de programación?</label>
@@ -533,6 +534,14 @@ const CONFIG = {
 /* ============================================================= */
 
 const isSet = v => v && !v.startsWith("REEMPLAZAR");
+
+// Guarda de qué enlace llegó la visita (la primera vez en la sesión) para saber qué grupo convierte.
+try {
+  const p = new URLSearchParams(location.search);
+  const v = ["utm_source", "utm_campaign"].map(k => p.get(k)).filter(Boolean).join(" / ");
+  if (v && !sessionStorage.getItem("mt_utm")) sessionStorage.setItem("mt_utm", v);
+} catch (e) {}
+function leerUtm() { try { return sessionStorage.getItem("mt_utm") || "directo"; } catch (e) { return "desconocido"; } }
 const form = document.getElementById("lead-form");
 const out = document.getElementById("f-out");
 const submit = document.getElementById("f-submit");
@@ -555,6 +564,16 @@ document.querySelectorAll('[data-pick="gratis"]').forEach(a => a.addEventListene
   form.querySelector('input[value="gratis"]').checked = true; syncButton();
 }));
 
+const comSel = document.getElementById("f-com"), comHint = document.getElementById("com-hint");
+function syncCom() {
+  const v = comSel.value;
+  let t = "";
+  if (v === "Madrid") t = "La convocatoria de Madrid de 2025 prohíbe usar IA para elaborar la programación, así que allí aún no ofrecemos la revisión. Déjanos tus datos y te avisamos si cambia; no te cobraremos nada. Mientras, tienes el comprobador de formato gratis.";
+  else if (v && v !== "Comunitat Valenciana" && v !== "Aún no lo sé") t = "Todavía no cubrimos esta comunidad. Déjanos tus datos y te avisamos antes de cobrarte nada.";
+  comHint.textContent = t; comHint.style.display = t ? "block" : "none";
+}
+comSel.addEventListener("change", syncCom);
+
 if (/[?&]opcion=gratis/.test(location.search)) { form.querySelector('input[value="gratis"]').checked = true; syncButton(); }
 
 function show(msg, kind) { out.className = "form-msg show " + kind; out.innerHTML = msg; }
@@ -566,6 +585,7 @@ form.addEventListener("submit", async (e) => {
   const opt = data.get("opcion");
   data.append("_subject", (opt === "fundador" ? "Reserva fundador" : "Auditoría exprés") + " · " + data.get("especialidad") + " · " + data.get("comunidad"));
   data.append("_template", "table");
+  data.append("utm", leerUtm());
 
   submit.disabled = true; submit.textContent = "Enviando…";
   try {
