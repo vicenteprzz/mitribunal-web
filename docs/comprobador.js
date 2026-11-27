@@ -1,29 +1,46 @@
-/* Mi Tribunal · Comprobador de formato de la programación (Comunitat Valenciana)
+/* Mi Tribunal · Comprobador de formato de la programación (varias comunidades)
  * Analiza el PDF en el navegador con pdf.js: el documento no sale del ordenador.
  * Funciona en navegador (window.pdfjsLib) y en Node (para pruebas).
  */
 (function (root) {
   "use strict";
 
+  const TIMES = ["times", "timesnewroman", "timesnewromanps", "timesroman", "tinos", "liberationserif", "nimbusroman"];
+  const ARIAL = ["arial", "arialmt", "liberationsans", "arimo", "helvetica"];
+
   const REGLAS = {
-    "2027": {
-      nombre: "Borrador de la convocatoria de 2027",
-      fuentes: ["times", "timesnewroman", "timesnewromanps", "timesroman", "tinos", "liberationserif", "nimbusroman"],
-      fuenteTexto: "Times New Roman o Times",
+    "cv2027": {
+      nombre: "Comunitat Valenciana · borrador de la convocatoria de 2027",
+      fuentes: TIMES, fuenteTexto: "Times New Roman o Times 12",
       maxPaginas: 60, anexosIncluidos: true,
-      tamMin: 12, tamMinTablas: 10,
-      enlaces: "Solo se permiten en la webgrafía de la bibliografía",
+      interlineado: 1.5, minUnidades: 6, unidadTexto: "situaciones de aprendizaje",
+      enlaces: "Solo se permiten en la webgrafía de la bibliografía", enlacesSoloFinal: true,
+      portada: ["dni", "especialidad", "cuerpo"],
+      penal: { tipo: "porFallo", valor: 0.16, max: 1, sobre: "la nota de la segunda prueba (criterios de 2025)" },
+      invalidaUnidades: "Con menos de 6 situaciones de aprendizaje desarrolladas, la prueba se invalida.",
     },
-    "2025": {
-      nombre: "Convocatoria de 2025 (Orden 1/2025)",
-      fuentes: ["arial", "arialmt", "liberationsans", "arimo", "helvetica"],
-      fuenteTexto: "Arial",
+    "cv2025": {
+      nombre: "Comunitat Valenciana · convocatoria de 2025 (Orden 1/2025)",
+      fuentes: ARIAL, fuenteTexto: "Arial 12",
       maxPaginas: 60, anexosIncluidos: false, maxAnexos: 15,
-      tamMin: 12, tamMinTablas: 10,
-      enlaces: "No se permiten",
+      interlineado: 1.5, minUnidades: 6, unidadTexto: "situaciones de aprendizaje",
+      enlaces: "No se permiten", enlacesSoloFinal: false,
+      portada: ["dni", "especialidad", "cuerpo"],
+      penal: { tipo: "porFallo", valor: 0.16, max: 1, sobre: "la nota de la segunda prueba" },
+      invalidaUnidades: "Con menos de 6 situaciones de aprendizaje desarrolladas, la prueba se invalida.",
+    },
+    "mad2025": {
+      nombre: "Comunidad de Madrid · convocatoria de 2025",
+      fuentes: ARIAL, fuenteTexto: "Arial 12",
+      maxPaginas: 80, anexosIncluidos: true,
+      interlineado: 2, margenPt: 72, nombreEnTodas: true,
+      minUnidades: 12, unidadTexto: "unidades didácticas o situaciones de aprendizaje",
+      enlaces: null,
+      portada: ["especialidad"],
+      penal: { tipo: "madrid", sobre: "la parte A (programación)" },
+      invalidaUnidades: "Con menos de 12 unidades numeradas en el índice, la programación se califica con 0.",
     },
   };
-  const PENALIZACION = 0.16, PENALIZACION_MAX = 1;
   const A4 = { w: 595.28, h: 841.89 };
 
   function limpiaFuente(n) {
@@ -34,24 +51,27 @@
   function esFuentePermitida(n, regla) {
     const f = limpiaFuente(n);
     if (!f) return true;
-    if (/symbol|wingding|math|cambria ?math|stix|dejavu ?math|zapf|webdings|emoji/.test(f)) return true; // símbolos y fórmulas
+    if (/symbol|wingding|math|stix|zapf|webdings|emoji/.test(f)) return true; // símbolos y fórmulas
     return regla.fuentes.some(p => f.startsWith(p));
   }
+  const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   function mediana(a) { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+  function percentil(a, p) { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.max(0, Math.round(p * (s.length - 1))))]; }
   const r1 = x => Math.round(x * 10) / 10;
+  const coma = x => String(x).replace(".", ",");
 
   async function analizar(pdfjsLib, datos, opciones) {
-    const regla = REGLAS[(opciones && opciones.reglas) || "2027"];
+    opciones = opciones || {};
+    const regla = REGLAS[opciones.reglas || "cv2027"];
+    const apellido = norm(opciones.apellido || "").trim();
     const tamBytes = datos.byteLength || datos.length;
     const pdf = await pdfjsLib.getDocument({ data: datos, isEvalSupported: false, disableFontFace: true }).promise;
     const n = pdf.numPages;
 
-    const fuentesChars = new Map();      // nombre de fuente → nº caracteres
-    const tamChars = new Map();          // tamaño redondeado → nº caracteres
+    const fuentesChars = new Map(), tamChars = new Map();
     let charsTotal = 0, charsComprimidos = 0, charsMenor10 = 0, charsMenor12 = 0;
-    const ratiosInterlineado = [];
-    const paginasNoA4 = [], enlaces = [];
-    const textosPagina = [];
+    const ratiosInterlineado = [], izquierdas = [], derechas = [];
+    const paginasNoA4 = [], enlaces = [], textosPagina = [];
     const paginasLetraPequena = new Map();
 
     for (let p = 1; p <= n; p++) {
@@ -60,7 +80,6 @@
       const w = Math.min(vp.width, vp.height), h = Math.max(vp.width, vp.height);
       if (Math.abs(w - A4.w) > 6 || Math.abs(h - A4.h) > 6) paginasNoA4.push(p);
 
-      // Nombres reales de las fuentes (los resuelve getOperatorList)
       try { await page.getOperatorList(); } catch (e) { /* sin fuentes */ }
       const tc = await page.getTextContent();
       const nombreReal = {};
@@ -73,11 +92,11 @@
       const lineas = [];
       let textoPag = "";
       for (const it of tc.items) {
-        const s = (it.str || "");
+        const s = it.str || "";
         textoPag += s + (it.hasEOL ? "\n" : " ");
         const chars = s.replace(/\s/g, "").length;
         if (!chars) continue;
-        const [a, b, c, d, , y] = it.transform;
+        const [a, b, c, d, x, y] = it.transform;
         const sy = Math.hypot(c, d), sx = Math.hypot(a, b);
         const tam = Math.round(sy * 2) / 2;
         if (!tam) continue;
@@ -88,20 +107,24 @@
         if (sy > 0 && sx / sy < 0.93) charsComprimidos += chars;
         if (tam < 9.75) { charsMenor10 += chars; paginasLetraPequena.set(p, (paginasLetraPequena.get(p) || 0) + chars); }
         if (tam < 11.75) charsMenor12 += chars;
-        lineas.push({ y: Math.round(y * 2) / 2, tam, chars });
+        lineas.push({ y: Math.round(y * 2) / 2, tam, chars, x, xf: x + (it.width || 0) });
       }
       textosPagina.push(textoPag);
 
-      // Interlineado: distancia entre líneas consecutivas de texto corrido (tamaño ≥ 9.5)
+      // Interlineado y márgenes laterales sobre líneas de texto corrido
       const porY = new Map();
       for (const l of lineas) if (l.tam >= 9.5) {
-        const k = l.y; const prev = porY.get(k); porY.set(k, { y: k, tam: Math.max(prev ? prev.tam : 0, l.tam), chars: (prev ? prev.chars : 0) + l.chars });
+        const prev = porY.get(l.y);
+        porY.set(l.y, prev
+          ? { y: l.y, tam: Math.max(prev.tam, l.tam), chars: prev.chars + l.chars, x: Math.min(prev.x, l.x), xf: Math.max(prev.xf, l.xf) }
+          : { ...l });
       }
       const ys = [...porY.values()].filter(l => l.chars >= 25).sort((u, v) => v.y - u.y);
       for (let i = 1; i < ys.length; i++) {
         const gap = ys[i - 1].y - ys[i].y, tam = ys[i].tam;
-        if (gap > 0 && gap < tam * 2.4) ratiosInterlineado.push(gap / tam);
+        if (gap > 0 && gap < tam * 3) ratiosInterlineado.push(gap / tam);
       }
+      for (const l of ys) { izquierdas.push(l.x); derechas.push(vp.width - l.xf); }
 
       const anots = await page.getAnnotations();
       for (const an of anots) if (an.subtype === "Link" && (an.url || an.unsafeUrl)) enlaces.push({ pagina: p, url: an.url || an.unsafeUrl });
@@ -111,22 +134,22 @@
     const res = [];
     const add = (id, estado, titulo, detalle, penaliza) => res.push({ id, estado, titulo, detalle, penaliza: !!penaliza });
 
-    // Tamaño del archivo
     const mb = tamBytes / 1048576;
-    add("tamano", mb <= 25 ? "ok" : "mal", "Tamaño del PDF", `${r1(mb)} MB (máximo 25 MB).`, false);
+    add("tamano", mb <= 25 || regla.penal.tipo === "madrid" ? "ok" : "mal", "Tamaño del PDF", `${coma(r1(mb))} MB.` + (regla.penal.tipo === "madrid" ? "" : " Máximo 25 MB."), false);
 
-    // Páginas
+    // Extensión
     const sinPortada = n - 1;
+    let excesoPaginas = 0;
     if (regla.anexosIncluidos) {
-      add("paginas", sinPortada <= regla.maxPaginas ? "ok" : "mal", "Extensión",
-        `${n} páginas en total: ${sinPortada} sin contar la portada. Máximo ${regla.maxPaginas} con anexos e índice incluidos.` +
-        (sinPortada > regla.maxPaginas ? ` Las ${sinPortada - regla.maxPaginas} páginas que sobran no se valorarían.` : ""), false);
+      excesoPaginas = Math.max(0, sinPortada - regla.maxPaginas);
+      add("paginas", excesoPaginas ? "mal" : "ok", "Extensión",
+        `${n} páginas en total: ${sinPortada} sin contar la portada. Máximo ${regla.maxPaginas} con anexos incluidos.` +
+        (excesoPaginas ? ` Las ${excesoPaginas} páginas que sobran no se valorarían.` : ""), false);
     } else {
       add("paginas", sinPortada <= regla.maxPaginas + regla.maxAnexos ? "aviso" : "mal", "Extensión",
         `${n} páginas en total. Máximo ${regla.maxPaginas} sin contar portada, índice ni anexos, y los anexos no pueden pasar de ${regla.maxAnexos}. Compruébalo a mano: no podemos saber dónde empiezan los anexos.`, false);
     }
 
-    // A4
     add("a4", paginasNoA4.length ? "mal" : "ok", "Formato DIN-A4",
       paginasNoA4.length ? `Páginas que no son A4: ${paginasNoA4.slice(0, 15).join(", ")}${paginasNoA4.length > 15 ? "…" : ""}.` : "Todas las páginas son DIN-A4.", paginasNoA4.length > 0);
 
@@ -137,7 +160,7 @@
     const pctMalas = charsTotal ? charsMalas / charsTotal : 0;
     const nombreBonito = f => String(f).replace(/^[A-Z]{6}\+/, "");
     if (!charsTotal) {
-      add("fuente", "aviso", "Tipo de letra", "No hemos podido leer texto en el PDF. ¿Es un documento escaneado? Exporta tu programación a PDF desde Word o Google Docs.", false);
+      add("fuente", "aviso", "Tipo de letra", "No hemos podido leer texto en el PDF. ¿Es un documento escaneado? Exporta la programación a PDF desde Word o Google Docs.", false);
     } else {
       add("fuente", pctMalas > 0.02 ? "mal" : (malas.length ? "aviso" : "ok"), "Tipo de letra",
         `Exigida: ${regla.fuenteTexto}. ` + (malas.length
@@ -146,14 +169,14 @@
     }
 
     // Tamaño de letra
-    const pctMenor12 = charsTotal ? charsMenor12 / charsTotal : 0, pctMenor10 = charsTotal ? charsMenor10 / charsTotal : 0;
-    const tamPrincipal = [...tamChars.entries()].sort((a, b) => b[1] - a[1])[0];
     if (charsTotal) {
+      const pctMenor12 = charsMenor12 / charsTotal, pctMenor10 = charsMenor10 / charsTotal;
+      const tamPrincipal = [...tamChars.entries()].sort((a, b) => b[1] - a[1])[0];
       const pagsPeq = [...paginasLetraPequena.entries()].filter(([, c]) => c > 40).map(([p]) => p);
-      let estado = "ok", det = `Tamaño más usado: ${tamPrincipal ? tamPrincipal[0] : "?"} pt.`;
-      if (pctMenor10 > 0.01) { estado = "mal"; det += ` Hay texto por debajo de 10 pt (el mínimo incluso en tablas) en las páginas ${pagsPeq.slice(0, 12).join(", ")}.`; }
-      else if (pctMenor12 > 0.5) { estado = "mal"; det += ` El ${Math.round(pctMenor12 * 100)} % del texto está por debajo de 12 pt: el cuerpo del texto debe ir a 12.`; }
-      else if (pctMenor12 > 0.15) { estado = "aviso"; det += ` El ${Math.round(pctMenor12 * 100)} % del texto está por debajo de 12 pt. Solo se admite en tablas y gráficos (mínimo 10).`; }
+      let estado = "ok", det = `Tamaño más usado: ${coma(tamPrincipal ? tamPrincipal[0] : "?")} pt.`;
+      if (pctMenor12 > 0.5) { estado = "mal"; det += ` El ${Math.round(pctMenor12 * 100)} % del texto está por debajo de 12 pt: el cuerpo del texto debe ir a 12.`; }
+      else if (pctMenor10 > 0.01) { estado = "mal"; det += ` Hay texto por debajo de 10 pt en las páginas ${pagsPeq.slice(0, 12).join(", ")}.`; }
+      else if (pctMenor12 > 0.15) { estado = "aviso"; det += ` El ${Math.round(pctMenor12 * 100)} % del texto está por debajo de 12 pt. Solo se admite en tablas y gráficos.`; }
       else det += " El cuerpo del texto cumple los 12 pt.";
       add("tamletra", estado, "Tamaño de letra", det, estado === "mal");
     }
@@ -163,49 +186,95 @@
     add("comprimida", pctComp > 0.02 ? "mal" : "ok", "Letra comprimida",
       pctComp > 0.02 ? `El ${Math.round(pctComp * 100)} % del texto tiene la letra estrechada horizontalmente.` : "No se detecta letra comprimida.", pctComp > 0.02);
 
-    // Interlineado
+    // Interlineado (1 línea sencilla ≈ 1,15 × tamaño de letra)
     if (ratiosInterlineado.length > 20) {
-      const med = mediana(ratiosInterlineado);
-      const pctSencillo = ratiosInterlineado.filter(r => r < 1.38).length / ratiosInterlineado.length;
-      let estado = "ok", det = `Interlineado medio estimado: ${r1(med / 1.15)} (exigido: 1,5).`;
-      if (med < 1.38) { estado = "mal"; det += " El cuerpo del texto parece tener interlineado sencillo."; }
-      else if (pctSencillo > 0.35) { estado = "aviso"; det += ` Alrededor del ${Math.round(pctSencillo * 100)} % de las líneas parecen ir a interlineado sencillo. Solo se permite en tablas y gráficos.`; }
+      const med = mediana(ratiosInterlineado) / 1.15;
+      const objetivo = regla.interlineado, txtObj = objetivo === 2 ? "doble" : "1,5";
+      const umbral = objetivo === 2 ? 1.75 : 1.2;
+      const pctBajo = ratiosInterlineado.filter(r => r / 1.15 < umbral).length / ratiosInterlineado.length;
+      let estado = "ok", det = `Interlineado medio estimado: ${coma(r1(med))} (exigido: ${txtObj}).`;
+      if (med < umbral) { estado = "mal"; det += ` El cuerpo del texto parece tener un interlineado menor que ${txtObj}.`; }
+      else if (pctBajo > 0.35) { estado = "aviso"; det += ` Alrededor del ${Math.round(pctBajo * 100)} % de las líneas tienen menos interlineado. Solo se permite en tablas.`; }
       add("interlineado", estado, "Interlineado", det + " Es una estimación.", estado === "mal");
     } else {
       add("interlineado", "aviso", "Interlineado", "No hay suficiente texto corrido para estimarlo.", false);
     }
 
+    // Márgenes laterales (solo si la convocatoria los fija)
+    if (regla.margenPt && izquierdas.length > 20) {
+      const izq = percentil(izquierdas, 0.05), der = percentil(derechas, 0.05);
+      const tol = 5, cm = v => coma(r1(v / 28.35));
+      const mal = izq < regla.margenPt - tol || der < regla.margenPt - tol - 20; // el texto justificado no siempre llega al borde derecho
+      add("margenes", mal ? "mal" : "ok", "Márgenes",
+        `Margen izquierdo estimado: ${cm(izq)} cm; el texto llega hasta ${cm(der)} cm del borde derecho. Exigidos: 2,54 cm por cada lado.` +
+        (mal ? " Parece que los márgenes son más estrechos." : ""), mal);
+    }
+
     // Enlaces
-    if (enlaces.length) {
-      const pags = [...new Set(enlaces.map(e => e.pagina))];
-      const soloFinal = regla.anexosIncluidos && pags.every(p => p >= n - 3);
-      add("enlaces", soloFinal ? "aviso" : "mal", "Hipervínculos",
-        `${enlaces.length} enlace(s) en las páginas ${pags.slice(0, 12).join(", ")}. ${regla.enlaces}.` + (soloFinal ? " Parecen estar en la bibliografía; compruébalo." : ""), !soloFinal);
-    } else add("enlaces", "ok", "Hipervínculos", "No hay enlaces activos.", false);
+    if (regla.enlaces) {
+      if (enlaces.length) {
+        const pags = [...new Set(enlaces.map(e => e.pagina))];
+        const soloFinal = regla.enlacesSoloFinal && pags.every(p => p >= n - 3);
+        add("enlaces", soloFinal ? "aviso" : "mal", "Hipervínculos",
+          `${enlaces.length} enlace(s) en las páginas ${pags.slice(0, 12).join(", ")}. ${regla.enlaces}.` + (soloFinal ? " Parecen estar en la bibliografía; compruébalo." : ""), !soloFinal);
+      } else add("enlaces", "ok", "Hipervínculos", "No hay enlaces activos.", false);
+    }
 
     // Portada
     const portada = (textosPagina[0] || "").replace(/\s+/g, " ");
-    const tieneDNI = /\b[XYZ]?\d{7,8}[\s-]?[A-HJ-NP-TV-Z]\b/i.test(portada) || /\bDNI\b|\bNIE\b/i.test(portada);
-    const tieneEsp = /especialidad|especialitat/i.test(portada);
-    const tieneCuerpo = /cuerpo|cos\b|enseñanza secundaria|ensenyament secundari|profesor|professor/i.test(portada);
-    const faltan = [!tieneDNI && "DNI", !tieneEsp && "especialidad", !tieneCuerpo && "cuerpo"].filter(Boolean);
+    const comprueba = {
+      dni: () => /\b[XYZ]?\d{7,8}[\s-]?[A-HJ-NP-TV-Z]\b/i.test(portada) || /\bDNI\b|\bNIE\b/i.test(portada),
+      especialidad: () => /especialidad|especialitat/i.test(portada),
+      cuerpo: () => /cuerpo|\bcos\b|enseñanza secundaria|ensenyament secundari|profesor|professor/i.test(portada),
+    };
+    const faltan = regla.portada.filter(k => !comprueba[k]());
+    if (regla.nombreEnTodas && apellido && !norm(portada).includes(apellido)) faltan.push("tu apellido");
     add("portada", faltan.length ? "aviso" : "ok", "Portada",
-      faltan.length ? `No encontramos en la primera página: ${faltan.join(", ")}. Debe llevar DNI, nombre y apellidos, cuerpo y especialidad.` : "La portada parece incluir DNI, cuerpo y especialidad. Comprueba también el nombre y los apellidos.", faltan.length > 0);
+      (faltan.length ? `No encontramos en la primera página: ${faltan.join(", ")}. ` : "La portada parece completa. ") +
+      (regla.nombreEnTodas ? "Debe identificarte, indicar la especialidad e ir firmada (la firma compruébala tú)." : "Debe llevar DNI, nombre y apellidos, cuerpo y especialidad."),
+      faltan.length > 0);
 
-    // Situaciones de aprendizaje
+    // Nombre en todas las hojas (Madrid)
+    if (regla.nombreEnTodas) {
+      if (apellido) {
+        const sin = textosPagina.map((t, i) => norm(t).includes(apellido) ? null : i + 1).filter(Boolean);
+        add("nombre", sin.length ? "mal" : "ok", "Nombre y apellidos en todas las hojas",
+          sin.length ? `Tu apellido no aparece en ${sin.length} página(s): ${sin.slice(0, 15).join(", ")}${sin.length > 15 ? "…" : ""}. Ponlo en el encabezado o en el pie.` : "Tu apellido aparece en todas las páginas.", sin.length > 0);
+      } else {
+        add("nombre", "aviso", "Nombre y apellidos en todas las hojas", "Escribe tu primer apellido arriba para comprobar que aparece en todas las páginas, por ejemplo en el encabezado.", false);
+      }
+    }
+
+    // Unidades numeradas
     const todo = textosPagina.join("\n");
     const nums = new Set();
-    const re = /(?:situaci[oó]n(?:es)?\s+de\s+aprendizaje|situaci[oó]\s+d[’'`]?\s*aprenentatge|\bSA)\s*(?:n[º°o]\.?\s*)?(\d{1,2})\b/gi;
-    let m; while ((m = re.exec(todo))) { const k = +m[1]; if (k >= 1 && k <= 20) nums.add(k); }
+    const re = /(?:situaci[oó]n(?:es)?\s+de\s+aprendizaje|situaci[oó]\s+d[’'`]?\s*aprenentatge|unidad(?:es)?\s+did[aá]ctica?s?|unidad(?:es)?\s+de\s+(?:trabajo|programaci[oó]n)|\bS\.?A\.?|\bU\.?D\.?|\bU\.?T\.?|\bU\.?P\.?)\s*(?:n[º°o]\.?\s*)?(\d{1,2})\b/gi;
+    let m; while ((m = re.exec(todo))) { const k = +m[1]; if (k >= 1 && k <= 30) nums.add(k); }
     let consecutivas = 0; while (nums.has(consecutivas + 1)) consecutivas++;
-    add("sa", consecutivas >= 6 ? "ok" : (consecutivas ? "mal" : "aviso"), "Mínimo de 6 situaciones de aprendizaje",
-      consecutivas >= 6 ? `Encontramos numeradas de la 1 a la ${consecutivas}. Recuerda que deben estar desarrolladas, no solo enumeradas.`
-        : consecutivas ? `Solo encontramos numeradas de la 1 a la ${consecutivas}. Con menos de 6 situaciones de aprendizaje desarrolladas, la prueba se invalida.`
-          : "No hemos podido identificar las situaciones de aprendizaje numeradas (por ejemplo, \"SA 1\" o \"Situación de aprendizaje 1\"). Compruébalo: con menos de 6 desarrolladas, la prueba se invalida.", false);
+    const min = regla.minUnidades;
+    add("unidades", consecutivas >= min ? "ok" : (consecutivas ? "mal" : "aviso"), `Mínimo de ${min} ${regla.unidadTexto}`,
+      consecutivas >= min ? `Encontramos numeradas de la 1 a la ${consecutivas}. Recuerda que deben estar desarrolladas, no solo enumeradas.`
+        : consecutivas ? `Solo encontramos numeradas de la 1 a la ${consecutivas}. ${regla.invalidaUnidades}`
+          : `No hemos podido identificar las unidades numeradas (por ejemplo "UD 1", "SA 1" o "Situación de aprendizaje 1"). Compruébalo: ${regla.invalidaUnidades.charAt(0).toLowerCase() + regla.invalidaUnidades.slice(1)}`, false);
 
-    const fallos = res.filter(r => r.penaliza).length;
-    const penalizacion = Math.min(PENALIZACION_MAX, Math.round(fallos * PENALIZACION * 100) / 100);
-    return { reglas: regla.nombre, paginas: n, resultados: res, penalizacionEstimada: penalizacion, fuentes: fuentes.slice(0, 6).map(([f, c]) => ({ fuente: nombreBonito(f), caracteres: c })) };
+    // Penalización estimada
+    const fallosFormato = res.filter(r => r.penaliza).length;
+    let penalizacionEstimada = 0, penalizacionTexto = "";
+    if (regla.penal.tipo === "porFallo") {
+      penalizacionEstimada = Math.min(regla.penal.max, Math.round(fallosFormato * regla.penal.valor * 100) / 100);
+      penalizacionTexto = penalizacionEstimada ? `−${coma(penalizacionEstimada)}` : "0";
+    } else {
+      const partes = [];
+      if (consecutivas && consecutivas < min) partes.push("un 0 en la parte A por no llegar a 12 unidades");
+      if (fallosFormato) partes.push("hasta −5 puntos por formato");
+      if (excesoPaginas) partes.push("−2 puntos por pasar de 80 páginas");
+      penalizacionEstimada = (consecutivas && consecutivas < min) ? 10 : Math.min(10, (fallosFormato ? 5 : 0) + (excesoPaginas ? 2 : 0));
+      penalizacionTexto = partes.length ? (consecutivas && consecutivas < min ? "0 / 10" : `hasta −${penalizacionEstimada}`) : "0";
+      if (partes.length) penalizacionTexto += "|" + partes.join("; ");
+    }
+    return { reglas: regla.nombre, sobre: regla.penal.sobre, tipoPenal: regla.penal.tipo, paginas: n, resultados: res,
+      penalizacionEstimada, penalizacionTexto, fallosFormato,
+      fuentes: fuentes.slice(0, 6).map(([f, c]) => ({ fuente: nombreBonito(f), caracteres: c })) };
   }
 
   const api = { analizar, REGLAS };

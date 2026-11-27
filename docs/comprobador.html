@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Comprobador de formato de la programación · Oposiciones Comunitat Valenciana 2027</title>
-<meta name="description" content="Gratis y sin subir tu archivo: comprueba si tu programación de aula cumple el formato de las oposiciones docentes de la Comunitat Valenciana (Times New Roman 12, interlineado 1,5, 60 páginas con anexos, sin enlaces, 6 situaciones de aprendizaje).">
+<title>Comprobador de formato de la programación · Oposiciones docentes Comunitat Valenciana y Madrid</title>
+<meta name="description" content="Gratis y sin subir tu archivo: comprueba si tu programación cumple el formato de las oposiciones docentes de la Comunitat Valenciana (Times New Roman 12, 60 páginas, 6 situaciones de aprendizaje) o de Madrid (Arial 12, interlineado doble, márgenes 2,54 cm, 80 páginas, 12 unidades).">
 <meta property="og:title" content="¿Tu programación cumple el formato de 2027? Compruébalo gratis">
 <meta property="og:description" content="Letra, tamaño, interlineado, páginas, enlaces, portada y 6 situaciones de aprendizaje. Tu PDF no sale de tu ordenador.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f3a5f'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='%23fff' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -45,7 +45,7 @@ header.top .wrap { display: flex; align-items: center; justify-content: space-be
 .rules label { display: flex; gap: 8px; align-items: center; border: 1.5px solid var(--rule); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
 .rules label:has(input:checked) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
 .rules input { accent-color: var(--brand); }
-.drop { border: 2px dashed var(--rule); border-radius: 14px; padding: 40px 20px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.drop { display: block; border: 2px dashed var(--rule); border-radius: 14px; padding: 40px 20px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
 .drop:hover, .drop.over { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 5%, var(--surface)); }
 .drop b { display: block; font: 700 21px var(--serif); margin: 10px 0 4px; }
 .drop span { color: var(--muted); font-size: 15px; }
@@ -105,16 +105,21 @@ footer p + p { margin-top: 6px; }
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Herramienta gratuita · Comunitat Valenciana</p>
-    <h1>¿Tu programación cumple el formato de 2027?</h1>
-    <p class="lead">Arrastra el PDF y en unos segundos te decimos si cumple la letra, el tamaño, el interlineado, la extensión, los enlaces, la portada y el mínimo de 6 situaciones de aprendizaje. En 2025, cada fallo de formato restaba 0,16 puntos.</p>
-    <div class="badges"><span>Gratis y sin registro</span><span>Tu PDF no sale de tu ordenador</span><span>Todas las especialidades de Secundaria y FP</span></div>
+    <p class="eyebrow">Herramienta gratuita · Comunitat Valenciana y Madrid</p>
+    <h1>¿Tu programación cumple el formato?</h1>
+    <p class="lead">Arrastra el PDF y en unos segundos te decimos si cumple la letra, el tamaño, el interlineado, los márgenes, la extensión, la portada y el mínimo de unidades. En Madrid, los fallos de formato pueden restar hasta 5 puntos de la programación.</p>
+    <div class="badges"><span>Gratis y sin registro</span><span>Tu PDF no sale de tu ordenador</span><span>Todas las especialidades de Secundaria y FP</span><span>Sin inteligencia artificial: solo mide el formato</span></div>
   </section>
 
   <div class="tool">
     <div class="rules" role="radiogroup" aria-label="Reglas que aplicar">
-      <label><input type="radio" name="reglas" value="2027" checked> Borrador de 2027 (Times New Roman)</label>
-      <label><input type="radio" name="reglas" value="2025"> Convocatoria de 2025 (Arial)</label>
+      <label><input type="radio" name="reglas" value="cv2027" checked> C. Valenciana · borrador 2027</label>
+      <label><input type="radio" name="reglas" value="cv2025"> C. Valenciana · 2025</label>
+      <label><input type="radio" name="reglas" value="mad2025"> Madrid · convocatoria 2025</label>
+    </div>
+    <div id="apellido-box" style="display:none;margin:-4px 0 16px">
+      <label for="apellido" style="font-size:14px;font-weight:600;display:block;margin-bottom:6px">Tu primer apellido <span style="font-weight:400;color:var(--muted)">(opcional: para comprobar que aparece en todas las hojas, como exige Madrid. No sale de tu ordenador)</span></label>
+      <input id="apellido" type="text" autocomplete="family-name" style="font:16px var(--sans);color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:10px;padding:10px 12px;width:min(320px,100%)">
     </div>
     <label class="drop" id="drop">
       <input type="file" id="file" accept="application/pdf,.pdf">
@@ -132,7 +137,7 @@ footer p + p { margin-top: 6px; }
 
     <div class="cta" id="cta">
       <h3>El formato es lo fácil. Lo que más puntúa es el contenido.</h3>
-      <p>El 60 % de la segunda prueba se juega en lo que escribes (estructura, aspectos pedagógicos y situaciones de aprendizaje) y el 40 % en cómo lo defiendes. Mándanos una página de tu programación y te decimos gratis los 3 fallos principales que vería el tribunal.</p>
+      <p id="cta-text">El 60 % de la segunda prueba se juega en lo que escribes (estructura, aspectos pedagógicos y situaciones de aprendizaje) y el 40 % en cómo lo defiendes. Mándanos una página de tu programación y te decimos gratis los 3 fallos principales que vería el tribunal.</p>
       <a class="btn btn-primary" href="index.html?utm_source=comprobador&opcion=gratis#reservar">Pedir mi auditoría exprés gratis</a>
     </div>
   </div>
@@ -169,6 +174,23 @@ footer p + p { margin-top: 6px; }
       </table>
     </div>
     <p class="note">En los criterios de 2025, cada incumplimiento de formato restaba 0,16 puntos, hasta un máximo de 1 punto sobre la segunda prueba. La estimación de la herramienta es orientativa: no sustituye la lectura de tu convocatoria.</p>
+
+    <h2 style="margin-top:44px">Requisitos de formato en Madrid (convocatoria de 2025)</h2>
+    <p>Según la resolución de convocatoria (BOCM de 28/02/2025) y los criterios publicados por los tribunales:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Requisito</th><th scope="col">Madrid 2025</th><th scope="col">Si no se cumple</th></tr></thead>
+        <tbody>
+          <tr><td>Letra e interlineado</td><td>Arial 12 sin comprimir, <b>interlineado doble</b> (sencillo en tablas)</td><td rowspan="3">Hasta −5 puntos en la parte A</td></tr>
+          <tr><td>Página</td><td>DIN-A4 por una cara, <b>márgenes de 2,54 cm</b></td></tr>
+          <tr><td>Identificación</td><td>Portada con tus datos y especialidad, <b>firmada</b>; <b>nombre y apellidos en todas las hojas</b></td></tr>
+          <tr><td>Extensión</td><td>Máximo 80 páginas con anexos y materiales (sin contar la portada)</td><td>−2 puntos y no se valoran las páginas que sobran</td></tr>
+          <tr><td>Unidades</td><td>Mínimo 12 unidades didácticas o situaciones de aprendizaje, numeradas en el índice</td><td>0 en la parte A</td></tr>
+          <tr><td>Elaboración</td><td>Personal, <b>sin usar ninguna forma de inteligencia artificial</b></td><td>0 en la parte A</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">En Madrid la parte A (programación) pesa un 30 % de la segunda prueba y la parte B (exposición de una unidad) un 70 %. La convocatoria de 2027 aún no se ha publicado: estas reglas pueden cambiar.</p>
   </section>
 </main>
 
@@ -205,16 +227,22 @@ async function procesar(f) {
   try {
     const datos = new Uint8Array(await f.arrayBuffer());
     const reglas = document.querySelector('input[name="reglas"]:checked').value;
-    const r = await Comprobador.analizar(pdfjsLib, datos, { reglas });
+    const r = await Comprobador.analizar(pdfjsLib, datos, { reglas, apellido: $("apellido").value });
     const mal = r.resultados.filter(x => x.estado === "mal").length, aviso = r.resultados.filter(x => x.estado === "aviso").length;
     statusEl.textContent = `Reglas: ${r.reglas}. ${r.paginas} páginas analizadas.`;
-    $("pen").textContent = r.penalizacionEstimada ? "−" + String(r.penalizacionEstimada).replace(".", ",") : "0";
-    $("pen").style.color = r.penalizacionEstimada ? "var(--bad)" : "var(--ok)";
-    $("summary-text").innerHTML = r.penalizacionEstimada
-      ? `<b>Penalización de formato estimada</b> sobre la nota de la segunda prueba (criterios de 2025: −0,16 por cada tipo de incumplimiento, máximo −1). ${mal} fallo(s) y ${aviso} aviso(s).`
+    const [cifra, detallePen] = String(r.penalizacionTexto).split("|");
+    const hayPen = r.penalizacionEstimada > 0;
+    $("pen").textContent = cifra;
+    $("pen").style.color = hayPen ? "var(--bad)" : "var(--ok)";
+    $("pen").style.fontSize = cifra.length > 6 ? "28px" : "";
+    $("summary-text").innerHTML = hayPen
+      ? (r.tipoPenal === "madrid"
+          ? `<b>Riesgo de penalización sobre ${r.sobre}:</b> ${esc(detallePen || "")}. ${mal} fallo(s) y ${aviso} aviso(s).`
+          : `<b>Penalización de formato estimada</b> sobre ${r.sobre} (−0,16 por cada tipo de incumplimiento, máximo −1). ${mal} fallo(s) y ${aviso} aviso(s).`)
       : `<b>Sin penalizaciones de formato detectadas.</b> ${aviso ? aviso + " aviso(s) que conviene revisar a mano." : "¡Bien!"}`;
     $("summary").classList.add("show");
-    $("results").innerHTML = r.resultados.map(x => `<li><span class="ic ${x.estado}" aria-label="${x.estado}">${iconos[x.estado]}</span><div><h3>${esc(x.titulo)}${x.penaliza ? '<span class="tag-pen">−0,16</span>' : ""}</h3><p>${esc(x.detalle)}</p></div></li>`).join("");
+    $("results").innerHTML = r.resultados.map(x => `<li><span class="ic ${x.estado}" aria-label="${x.estado}">${iconos[x.estado]}</span><div><h3>${esc(x.titulo)}${x.penaliza ? '<span class="tag-pen">' + (r.tipoPenal === "madrid" ? "penaliza" : "−0,16") + '</span>' : ""}</h3><p>${esc(x.detalle)}</p></div></li>`).join("");
+    if (reglas === "mad2025") $("cta-text").textContent = "En Madrid la programación (parte A) pesa un 30 % de la segunda prueba y la exposición oral de una unidad (parte B) un 70 %. Lo que más nota da es cómo expones y defiendes. Escríbenos y te contamos cómo te ayudamos a prepararlo.";
     $("cta").classList.add("show");
   } catch (e) {
     console.error(e);
@@ -225,7 +253,11 @@ file.addEventListener("change", e => procesar(e.target.files[0]));
 ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => procesar(e.dataTransfer.files[0]));
-document.querySelectorAll('input[name="reglas"]').forEach(r => r.addEventListener("change", () => ultimoArchivo && procesar(ultimoArchivo)));
+function syncReglas() { $("apellido-box").style.display = document.querySelector('input[name="reglas"]:checked').value === "mad2025" ? "block" : "none"; }
+document.querySelectorAll('input[name="reglas"]').forEach(r => r.addEventListener("change", () => { syncReglas(); if (ultimoArchivo) procesar(ultimoArchivo); }));
+$("apellido").addEventListener("change", () => ultimoArchivo && procesar(ultimoArchivo));
+try { if (/[?&]c=mad/.test(location.search)) { document.querySelector('input[value="mad2025"]').checked = true; } } catch (e) {}
+syncReglas();
 
 $("notify-form").addEventListener("submit", async e => {
   e.preventDefault();
