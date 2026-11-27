@@ -213,6 +213,7 @@ footer a { color: var(--ink-2); }
       <a href="#comparativa">Comparativa</a>
       <a href="#precio">Precio</a>
       <a href="#preguntas">Preguntas</a>
+      <a href="comprobador.html">Comprobador gratis</a>
       <a class="btn btn-primary btn-sm" href="#reservar">Reservar plaza</a>
     </nav>
   </div>
@@ -231,7 +232,7 @@ footer a { color: var(--ink-2); }
         <a class="btn btn-primary" href="#reservar">Reservar plaza de fundador · 49 €</a>
         <a class="btn btn-ghost" href="#reservar" data-pick="gratis">Auditoría exprés gratis</a>
       </div>
-      <p class="fine">No escribimos tu programación: la mejoramos sin que deje de ser tuya.</p>
+      <p class="fine">No escribimos tu programación: la mejoramos sin que deje de ser tuya.<br>¿Opositas en la Comunitat Valenciana? <a href="comprobador.html">Comprueba gratis el formato de tu PDF</a> con las reglas de 2027.</p>
     </div>
 
     <figure class="report" aria-label="Ejemplo ilustrativo de informe">
@@ -552,6 +553,8 @@ form.querySelectorAll('input[name="opcion"]').forEach(r => r.addEventListener("c
 document.querySelectorAll('[data-pick="gratis"]').forEach(a => a.addEventListener("click", () => {
   form.querySelector('input[value="gratis"]').checked = true; syncButton();
 }));
+
+if (/[?&]opcion=gratis/.test(location.search)) { form.querySelector('input[value="gratis"]').checked = true; syncButton(); }
 
 function show(msg, kind) { out.className = "form-msg show " + kind; out.innerHTML = msg; }
 

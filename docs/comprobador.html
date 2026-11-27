@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comprobador de formato de la programación · Oposiciones Comunitat Valenciana 2027</title>
+<meta name="description" content="Gratis y sin subir tu archivo: comprueba si tu programación de aula cumple el formato de las oposiciones docentes de la Comunitat Valenciana (Times New Roman 12, interlineado 1,5, 60 páginas con anexos, sin enlaces, 6 situaciones de aprendizaje).">
+<meta property="og:title" content="¿Tu programación cumple el formato de 2027? Compruébalo gratis">
+<meta property="og:description" content="Letra, tamaño, interlineado, páginas, enlaces, portada y 6 situaciones de aprendizaje. Tu PDF no sale de tu ordenador.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f3a5f'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='%23fff' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f5f0; --surface: #ffffff; --surface-2: #efece4; --ink: #16181d; --ink-2: #474b55; --muted: #767a84;
+  --rule: #dcd8cd; --brand: #1f3a5f; --brand-ink: #ffffff; --accent: #b4432f; --ok: #2d6a4f; --warn: #a5671a; --bad: #b4432f; --focus: #3a6fb0;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #121417; --surface: #1a1d22; --surface-2: #22262c; --ink: #eceae4; --ink-2: #b9bcc4; --muted: #8a8e97; --rule: #2f343b; --brand: #8fb4e3; --brand-ink: #0f1620; --accent: #e47a63; --ok: #6cc59a; --warn: #e0a85a; --bad: #e47a63; --focus: #8fb4e3; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #121417; --surface: #1a1d22; --surface-2: #22262c; --ink: #eceae4; --ink-2: #b9bcc4; --muted: #8a8e97; --rule: #2f343b; --brand: #8fb4e3; --brand-ink: #0f1620; --accent: #e47a63; --ok: #6cc59a; --warn: #e0a85a; --bad: #e47a63; --focus: #8fb4e3; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.wrap { width: min(860px, 100% - 32px); margin: 0 auto; }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.15; margin: 0; }
+p { margin: 0; }
+header.top { border-bottom: 1px solid var(--rule); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 19px var(--serif); text-decoration: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 22px; border-radius: 999px; font: 600 16px var(--sans); text-decoration: none; border: 1.5px solid transparent; cursor: pointer; }
+.btn-primary { background: var(--brand); color: var(--brand-ink) !important; }
+.btn-sm { padding: 8px 16px; font-size: 14px; }
+.eyebrow { font: 600 13px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+.hero { padding: 56px 0 24px; }
+.hero h1 { font-size: clamp(32px, 5.4vw, 50px); }
+.hero p.lead { margin-top: 18px; font-size: clamp(17px, 2.2vw, 20px); color: var(--ink-2); }
+.badges { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 18px; font-size: 14px; color: var(--muted); }
+.badges span::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+
+.tool { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 24px; margin: 28px 0 0; }
+.rules { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; font-size: 15px; }
+.rules label { display: flex; gap: 8px; align-items: center; border: 1.5px solid var(--rule); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.rules label:has(input:checked) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
+.rules input { accent-color: var(--brand); }
+.drop { border: 2px dashed var(--rule); border-radius: 14px; padding: 40px 20px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.drop:hover, .drop.over { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 5%, var(--surface)); }
+.drop b { display: block; font: 700 21px var(--serif); margin: 10px 0 4px; }
+.drop span { color: var(--muted); font-size: 15px; }
+.drop input { display: none; }
+.status { margin-top: 16px; color: var(--ink-2); font-size: 15px; min-height: 1.6em; }
+
+.summary { display: none; margin-top: 24px; border-radius: 14px; padding: 20px 22px; background: var(--surface-2); }
+.summary.show { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+.summary .big { font: 700 44px/1 var(--serif); font-variant-numeric: tabular-nums; }
+.summary p { color: var(--ink-2); font-size: 15px; }
+.summary b { color: var(--ink); }
+.results { list-style: none; padding: 0; margin: 18px 0 0; }
+.results li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--rule); }
+.results .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; color: #fff; margin-top: 1px; }
+.ic.ok { background: var(--ok); } .ic.aviso { background: var(--warn); } .ic.mal { background: var(--bad); }
+:root[data-theme="dark"] .results .ic, .results .ic { color: var(--bg); }
+.results h3 { font: 600 16.5px var(--sans); }
+.results p { color: var(--ink-2); font-size: 15px; margin-top: 2px; }
+.tag-pen { font-size: 12px; font-weight: 600; color: var(--bad); margin-left: 6px; white-space: nowrap; }
+
+.cta { display: none; margin-top: 24px; border: 2px solid var(--brand); border-radius: 14px; padding: 22px; }
+.cta.show { display: block; }
+.cta h3 { font-size: 22px; }
+.cta p { margin-top: 8px; color: var(--ink-2); }
+.cta .btn { margin-top: 16px; }
+
+section.info { padding: 56px 0; }
+section.info h2 { font-size: clamp(26px, 4vw, 34px); }
+section.info p { margin-top: 12px; color: var(--ink-2); }
+.table-wrap { margin-top: 20px; overflow-x: auto; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 15px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+thead th { background: var(--surface-2); font: 700 15px var(--serif); }
+.note { font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+.notify { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 24px; margin-top: 24px; }
+.notify form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-top: 14px; }
+@media (max-width: 680px) { .notify form { grid-template-columns: 1fr; } }
+input[type=email], select { font: 16px var(--sans); color: var(--ink); background: var(--bg); border: 1.5px solid var(--rule); border-radius: 10px; padding: 11px 12px; width: 100%; }
+.notify .msg { margin-top: 10px; font-size: 15px; }
+.hp { position: absolute; left: -9999px; }
+footer { border-top: 1px solid var(--rule); padding: 32px 0 44px; color: var(--muted); font-size: 14px; margin-top: 40px; }
+footer p + p { margin-top: 6px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" stroke="var(--brand-ink)" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Mi Tribunal
+    </a>
+    <a class="btn btn-primary btn-sm" href="index.html#reservar">Auditoría gratis</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Herramienta gratuita · Comunitat Valenciana</p>
+    <h1>¿Tu programación cumple el formato de 2027?</h1>
+    <p class="lead">Arrastra el PDF y en unos segundos te decimos si cumple la letra, el tamaño, el interlineado, la extensión, los enlaces, la portada y el mínimo de 6 situaciones de aprendizaje. En 2025, cada fallo de formato restaba 0,16 puntos.</p>
+    <div class="badges"><span>Gratis y sin registro</span><span>Tu PDF no sale de tu ordenador</span><span>Todas las especialidades de Secundaria y FP</span></div>
+  </section>
+
+  <div class="tool">
+    <div class="rules" role="radiogroup" aria-label="Reglas que aplicar">
+      <label><input type="radio" name="reglas" value="2027" checked> Borrador de 2027 (Times New Roman)</label>
+      <label><input type="radio" name="reglas" value="2025"> Convocatoria de 2025 (Arial)</label>
+    </div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="application/pdf,.pdf">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--brand)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
+      <b>Arrastra aquí tu programación en PDF</b>
+      <span>o pulsa para elegir el archivo</span>
+    </label>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <div class="summary" id="summary">
+      <div class="big" id="pen">0</div>
+      <p id="summary-text"></p>
+    </div>
+    <ul class="results" id="results"></ul>
+
+    <div class="cta" id="cta">
+      <h3>El formato es lo fácil. Lo que más puntúa es el contenido.</h3>
+      <p>El 60 % de la segunda prueba se juega en lo que escribes (estructura, aspectos pedagógicos y situaciones de aprendizaje) y el 40 % en cómo lo defiendes. Mándanos una página de tu programación y te decimos gratis los 3 fallos principales que vería el tribunal.</p>
+      <a class="btn btn-primary" href="index.html?utm_source=comprobador&opcion=gratis#reservar">Pedir mi auditoría exprés gratis</a>
+    </div>
+  </div>
+
+  <div class="notify">
+    <h3 style="font-size:21px">Avísame cuando salga la orden definitiva</h3>
+    <p style="color:var(--ink-2);margin-top:6px;font-size:15px">Las reglas de 2027 son de un borrador. Te escribimos una vez cuando se publique la convocatoria en el DOGV, con los cambios que afectan a tu especialidad.</p>
+    <form id="notify-form">
+      <input type="email" name="email" placeholder="Tu correo" required autocomplete="email" aria-label="Tu correo">
+      <select name="especialidad" required aria-label="Tu especialidad" id="notify-esp"><option value="">Tu especialidad</option></select>
+      <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-primary" type="submit">Avisarme</button>
+    </form>
+    <p class="note">Al enviarlo aceptas la <a href="legal.html#privacidad">política de privacidad</a>. Puedes darte de baja cuando quieras.</p>
+    <p class="msg" id="notify-msg" role="status" aria-live="polite"></p>
+  </div>
+
+  <section class="info">
+    <h2>Requisitos de formato de la programación de aula: 2025 frente a 2027</h2>
+    <p>Esto es lo que comprueba la herramienta. Para 2027 usamos el borrador de la orden que se presentó a los sindicatos en octubre de 2026; puede cambiar hasta que se publique la orden definitiva.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Requisito</th><th scope="col">2025 (Orden 1/2025)</th><th scope="col">2027 (borrador)</th></tr></thead>
+        <tbody>
+          <tr><td>Letra</td><td>Arial 12</td><td><b>Times New Roman o Times 12</b> (mínimo 10 en tablas)</td></tr>
+          <tr><td>Extensión</td><td>60 páginas + hasta 15 de anexos</td><td><b>60 páginas con los anexos incluidos</b></td></tr>
+          <tr><td>Índice</td><td>No computa</td><td>Máximo 1 hoja, <b>sí computa</b></td></tr>
+          <tr><td>Interlineado</td><td>1,5 (sencillo en tablas)</td><td>1,5 (sencillo en tablas)</td></tr>
+          <tr><td>Enlaces</td><td>Prohibidos</td><td>Solo en la webgrafía</td></tr>
+          <tr><td>Portada</td><td colspan="2">DNI, nombre y apellidos, cuerpo y especialidad</td></tr>
+          <tr><td>Situaciones de aprendizaje</td><td colspan="2">Mínimo 6 desarrolladas. Con menos, la prueba se invalida</td></tr>
+          <tr><td>Archivo</td><td colspan="2">Un único PDF de 25 MB como máximo, entregado por la sede electrónica</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">En los criterios de 2025, cada incumplimiento de formato restaba 0,16 puntos, hasta un máximo de 1 punto sobre la segunda prueba. La estimación de la herramienta es orientativa: no sustituye la lectura de tu convocatoria.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:var(--ink)">Mi Tribunal</b> · Servicio independiente. Sin relación con la Conselleria de Educación ni con ningún tribunal.</p>
+    <p><a href="index.html">Inicio</a> · <a href="legal.html">Aviso legal y privacidad</a></p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="comprobador.js"></script>
+<script>
+const FORM_TARGET = "vicentepourtau@gmail.com";
+const ESPECIALIDADES = ["Matemáticas","Inglés","Lengua Castellana y Literatura","Lengua y Literatura Valenciana","Orientación Educativa","Geografía e Historia","Informática","Educación Física","Biología y Geología","Tecnología","Física y Química","Sistemas y Aplicaciones Informáticas","Dibujo","FOL","Música","Filosofía","Procedimientos Sanitarios y Asistenciales","Procesos de Gestión Administrativa","Economía","Servicios a la Comunidad","Instalaciones Electrotécnicas","Administración de Empresas","Francés","Otra de Secundaria","Otra de FP"];
+const sel = document.getElementById("notify-esp");
+ESPECIALIDADES.forEach(e => { const o = document.createElement("option"); o.textContent = e; sel.appendChild(o); });
+
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const $ = id => document.getElementById(id);
+const drop = $("drop"), file = $("file"), statusEl = $("status");
+const iconos = { ok: "✓", aviso: "!", mal: "✕" };
+let ultimoArchivo = null;
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+async function procesar(f) {
+  if (!f) return;
+  ultimoArchivo = f;
+  if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { statusEl.textContent = "Tiene que ser un PDF. Expórtalo desde Word o Google Docs (Archivo → Descargar → PDF)."; return; }
+  if (!window.pdfjsLib || !window.Comprobador) { statusEl.textContent = "No se ha podido cargar el lector de PDF. Recarga la página."; return; }
+  statusEl.textContent = "Analizando «" + f.name + "»… Puede tardar unos segundos si es largo.";
+  $("results").innerHTML = ""; $("summary").classList.remove("show"); $("cta").classList.remove("show");
+  try {
+    const datos = new Uint8Array(await f.arrayBuffer());
+    const reglas = document.querySelector('input[name="reglas"]:checked').value;
+    const r = await Comprobador.analizar(pdfjsLib, datos, { reglas });
+    const mal = r.resultados.filter(x => x.estado === "mal").length, aviso = r.resultados.filter(x => x.estado === "aviso").length;
+    statusEl.textContent = `Reglas: ${r.reglas}. ${r.paginas} páginas analizadas.`;
+    $("pen").textContent = r.penalizacionEstimada ? "−" + String(r.penalizacionEstimada).replace(".", ",") : "0";
+    $("pen").style.color = r.penalizacionEstimada ? "var(--bad)" : "var(--ok)";
+    $("summary-text").innerHTML = r.penalizacionEstimada
+      ? `<b>Penalización de formato estimada</b> sobre la nota de la segunda prueba (criterios de 2025: −0,16 por cada tipo de incumplimiento, máximo −1). ${mal} fallo(s) y ${aviso} aviso(s).`
+      : `<b>Sin penalizaciones de formato detectadas.</b> ${aviso ? aviso + " aviso(s) que conviene revisar a mano." : "¡Bien!"}`;
+    $("summary").classList.add("show");
+    $("results").innerHTML = r.resultados.map(x => `<li><span class="ic ${x.estado}" aria-label="${x.estado}">${iconos[x.estado]}</span><div><h3>${esc(x.titulo)}${x.penaliza ? '<span class="tag-pen">−0,16</span>' : ""}</h3><p>${esc(x.detalle)}</p></div></li>`).join("");
+    $("cta").classList.add("show");
+  } catch (e) {
+    console.error(e);
+    statusEl.textContent = /password/i.test(String(e)) ? "El PDF está protegido con contraseña. Quítala y vuelve a intentarlo." : "No hemos podido leer el PDF. ¿Está dañado? Prueba a exportarlo de nuevo.";
+  }
+}
+file.addEventListener("change", e => procesar(e.target.files[0]));
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => procesar(e.dataTransfer.files[0]));
+document.querySelectorAll('input[name="reglas"]').forEach(r => r.addEventListener("change", () => ultimoArchivo && procesar(ultimoArchivo)));
+
+$("notify-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target; if (!f.checkValidity()) { f.reportValidity(); return; }
+  const d = new FormData(f);
+  d.append("_subject", "Aviso orden 2027 · " + d.get("especialidad"));
+  d.append("origen", "comprobador");
+  $("notify-msg").textContent = "Enviando…";
+  try {
+    const res = await fetch("https://formsubmit.co/ajax/" + FORM_TARGET, { method: "POST", body: d, headers: { Accept: "application/json" } });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || String(j.success) !== "true") throw new Error(j.message || res.status);
+    $("notify-msg").textContent = "¡Hecho! Te avisaremos cuando salga la orden.";
+    f.reset();
+  } catch (err) { $("notify-msg").textContent = "No se ha podido enviar. Prueba de nuevo."; }
+});
+</script>
+</body>
+</html>
