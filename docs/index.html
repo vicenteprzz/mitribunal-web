@@ -522,6 +522,8 @@ const CONFIG = {
   // Los formularios llegan a este correo a través de FormSubmit (sin cuenta).
   // El primer envío manda un correo de activación: hay que pulsar "Activate Form".
   CONTACT_EMAIL:"vicentepourtau@gmail.com",
+  // Destino de FormSubmit. Tras activarlo, se puede sustituir por el alias aleatorio que da FormSubmit para no exponer el correo.
+  FORM_TARGET:  "vicenteperezpo@gmail.com",
   // Cuando tengas el Stripe Payment Link, pégalo aquí (p. ej. "https://buy.stripe.com/abc123").
   // Mientras no esté, las reservas se guardan y el enlace de pago se manda por correo.
   STRIPE_LINK:  "REEMPLAZAR_STRIPE_LINK"
@@ -563,7 +565,7 @@ form.addEventListener("submit", async (e) => {
 
   submit.disabled = true; submit.textContent = "Enviando…";
   try {
-    const res = await fetch("https://formsubmit.co/ajax/" + CONFIG.CONTACT_EMAIL, {
+    const res = await fetch("https://formsubmit.co/ajax/" + CONFIG.FORM_TARGET, {
       method: "POST", body: data, headers: { "Accept": "application/json" }
     });
     const json = await res.json().catch(() => ({}));
