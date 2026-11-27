@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vicenteprzz.github.io/mitribunal-web/sitemap.xml
