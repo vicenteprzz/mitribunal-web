@@ -40,6 +40,17 @@
       penal: { tipo: "madrid", sobre: "la parte A (programación)" },
       invalidaUnidades: "Con menos de 12 unidades numeradas en el índice, la programación se califica con 0.",
     },
+    "mur2025": {
+      nombre: "Región de Murcia · convocatoria de 2025 (BORM 22/11/2024, anexo XIX)",
+      fuentes: ARIAL, fuenteTexto: "Arial 11 sin comprimir (también en tablas, notas al pie y títulos)",
+      maxPaginas: 70, anexosIncluidos: true, sinLimiteArchivo: true,
+      interlineado: 1, tamMin: 11, tamEstricto: true,
+      minUnidades: 12, unidadTexto: "unidades didácticas o de trabajo",
+      enlaces: null,
+      portada: ["dni", "especialidad", "cuerpo", "tribunal"],
+      penal: { tipo: "murcia", sobre: "la programación" },
+      invalidaUnidades: "La convocatoria exige definir al menos 12, numeradas y con título en el índice.",
+    },
   };
   const A4 = { w: 595.28, h: 841.89 };
 
@@ -69,7 +80,9 @@
     const n = pdf.numPages;
 
     const fuentesChars = new Map(), tamChars = new Map();
-    let charsTotal = 0, charsComprimidos = 0, charsMenor10 = 0, charsMenor12 = 0;
+    let charsTotal = 0, charsComprimidos = 0, charsMenor10 = 0, charsMenor12 = 0, charsMenorMin = 0;
+    const tamMin = regla.tamMin || 12;
+    const paginasMenorMin = new Map();
     const ratiosInterlineado = [], izquierdas = [], derechas = [];
     const paginasNoA4 = [], enlaces = [], textosPagina = [];
     const paginasLetraPequena = new Map();
@@ -107,6 +120,7 @@
         if (sy > 0 && sx / sy < 0.93) charsComprimidos += chars;
         if (tam < 9.75) { charsMenor10 += chars; paginasLetraPequena.set(p, (paginasLetraPequena.get(p) || 0) + chars); }
         if (tam < 11.75) charsMenor12 += chars;
+        if (tam < tamMin - 0.25) { charsMenorMin += chars; paginasMenorMin.set(p, (paginasMenorMin.get(p) || 0) + chars); }
         lineas.push({ y: Math.round(y * 2) / 2, tam, chars, x, xf: x + (it.width || 0) });
       }
       textosPagina.push(textoPag);
@@ -135,7 +149,8 @@
     const add = (id, estado, titulo, detalle, penaliza) => res.push({ id, estado, titulo, detalle, penaliza: !!penaliza });
 
     const mb = tamBytes / 1048576;
-    add("tamano", mb <= 25 || regla.penal.tipo === "madrid" ? "ok" : "mal", "Tamaño del PDF", `${coma(r1(mb))} MB.` + (regla.penal.tipo === "madrid" ? "" : " Máximo 25 MB."), false);
+    const sinLimite = regla.penal.tipo === "madrid" || regla.sinLimiteArchivo;
+    add("tamano", mb <= 25 || sinLimite ? "ok" : "mal", "Tamaño del PDF", `${coma(r1(mb))} MB.` + (sinLimite ? "" : " Máximo 25 MB."), false);
 
     // Extensión
     const sinPortada = n - 1;
@@ -144,7 +159,7 @@
       excesoPaginas = Math.max(0, sinPortada - regla.maxPaginas);
       add("paginas", excesoPaginas ? "mal" : "ok", "Extensión",
         `${n} páginas en total: ${sinPortada} sin contar la portada. Máximo ${regla.maxPaginas} con anexos incluidos.` +
-        (excesoPaginas ? ` Las ${excesoPaginas} páginas que sobran no se valorarían.` : ""), false);
+        (excesoPaginas ? (regla.penal.tipo === "murcia" ? " Pasarse del máximo hace que la programación no se valore (0)." : ` Las ${excesoPaginas} páginas que sobran no se valorarían.`) : ""), regla.penal.tipo === "murcia" && excesoPaginas > 0);
     } else {
       add("paginas", sinPortada <= regla.maxPaginas + regla.maxAnexos ? "aviso" : "mal", "Extensión",
         `${n} páginas en total. Máximo ${regla.maxPaginas} sin contar portada, índice ni anexos, y los anexos no pueden pasar de ${regla.maxAnexos}. Compruébalo a mano: no podemos saber dónde empiezan los anexos.`, false);
@@ -169,7 +184,16 @@
     }
 
     // Tamaño de letra
-    if (charsTotal) {
+    if (charsTotal && regla.tamEstricto) {
+      const pct = charsMenorMin / charsTotal;
+      const tamPrincipal = [...tamChars.entries()].sort((a, b) => b[1] - a[1])[0];
+      const pags = [...paginasMenorMin.entries()].filter(([, c]) => c > 20).map(([p]) => p);
+      const estado = pct > 0.005 ? "mal" : (charsMenorMin ? "aviso" : "ok");
+      add("tamletra", estado, "Tamaño de letra",
+        `Tamaño más usado: ${coma(tamPrincipal ? tamPrincipal[0] : "?")} pt. Mínimo exigido: ${tamMin} pt en todo el documento, incluidas tablas, notas al pie y números de página.` +
+        (estado === "mal" ? ` Hay texto por debajo de ${tamMin} pt${pags.length ? " en las páginas " + pags.slice(0, 12).join(", ") : ""}.` : estado === "aviso" ? " Hay algún carácter suelto más pequeño (puede ser un símbolo o un superíndice); revísalo." : " Todo el texto cumple."),
+        estado === "mal");
+    } else if (charsTotal) {
       const pctMenor12 = charsMenor12 / charsTotal, pctMenor10 = charsMenor10 / charsTotal;
       const tamPrincipal = [...tamChars.entries()].sort((a, b) => b[1] - a[1])[0];
       const pagsPeq = [...paginasLetraPequena.entries()].filter(([, c]) => c > 40).map(([p]) => p);
@@ -189,8 +213,8 @@
     // Interlineado (1 línea sencilla ≈ 1,15 × tamaño de letra)
     if (ratiosInterlineado.length > 20) {
       const med = mediana(ratiosInterlineado) / 1.15;
-      const objetivo = regla.interlineado, txtObj = objetivo === 2 ? "doble" : "1,5";
-      const umbral = objetivo === 2 ? 1.75 : 1.2;
+      const objetivo = regla.interlineado, txtObj = objetivo === 2 ? "doble" : objetivo === 1 ? "sencillo" : "1,5";
+      const umbral = objetivo === 2 ? 1.75 : objetivo === 1 ? 0.9 : 1.2;
       const pctBajo = ratiosInterlineado.filter(r => r / 1.15 < umbral).length / ratiosInterlineado.length;
       let estado = "ok", det = `Interlineado medio estimado: ${coma(r1(med))} (exigido: ${txtObj}).`;
       if (med < umbral) { estado = "mal"; det += ` El cuerpo del texto parece tener un interlineado menor que ${txtObj}.`; }
@@ -226,13 +250,16 @@
       dni: () => /\b[XYZ]?\d{7,8}[\s-]?[A-HJ-NP-TV-Z]\b/i.test(portada) || /\bDNI\b|\bNIE\b/i.test(portada),
       especialidad: () => /especialidad|especialitat/i.test(portada),
       cuerpo: () => /cuerpo|\bcos\b|enseñanza secundaria|ensenyament secundari|profesor|professor/i.test(portada),
+      tribunal: () => /tribunal/i.test(portada),
     };
     const faltan = regla.portada.filter(k => !comprueba[k]());
     if (regla.nombreEnTodas && apellido && !norm(portada).includes(apellido)) faltan.push("tu apellido");
     add("portada", faltan.length ? "aviso" : "ok", "Portada",
       (faltan.length ? `No encontramos en la primera página: ${faltan.join(", ")}. ` : "La portada parece completa. ") +
-      (regla.nombreEnTodas ? "Debe identificarte, indicar la especialidad e ir firmada (la firma compruébala tú)." : "Debe llevar DNI, nombre y apellidos, cuerpo y especialidad."),
-      faltan.length > 0);
+      (regla.nombreEnTodas ? "Debe identificarte, indicar la especialidad e ir firmada (la firma compruébala tú)."
+        : regla.portada.includes("tribunal") ? "Debe llevar nombre, apellidos, DNI, cuerpo, especialidad, número de tribunal y la materia, etapa y nivel (o ciclo y módulo en FP)."
+        : "Debe llevar DNI, nombre y apellidos, cuerpo y especialidad."),
+      faltan.length > 0 && regla.penal.tipo !== "murcia");
 
     // Nombre en todas las hojas (Madrid)
     if (regla.nombreEnTodas) {
@@ -263,6 +290,9 @@
     if (regla.penal.tipo === "porFallo") {
       penalizacionEstimada = Math.min(regla.penal.max, Math.round(fallosFormato * regla.penal.valor * 100) / 100);
       penalizacionTexto = penalizacionEstimada ? `−${coma(penalizacionEstimada)}` : "0";
+    } else if (regla.penal.tipo === "murcia") {
+      penalizacionEstimada = fallosFormato ? 10 : 0;
+      penalizacionTexto = fallosFormato ? "0 / 10|la programación no se valoraría y contaría con un 0 en todos sus indicadores; además, la unidad didáctica tendría que salir del temario oficial" : "0";
     } else {
       const partes = [];
       if (consecutivas && consecutivas < min) partes.push("un 0 en la parte A por no llegar a 12 unidades");
